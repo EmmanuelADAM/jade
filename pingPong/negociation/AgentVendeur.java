@@ -5,6 +5,8 @@ import jade.core.Runtime;
 import jade.core.behaviours.Behaviour;
 import jade.core.behaviours.ReceiverBehaviour;
 import jade.core.behaviours.WakerBehaviour;
+import jade.gui.AgentWindowed;
+import jade.gui.SimpleWindow4Agent;
 import jade.lang.acl.ACLMessage;
 import jade.lang.acl.MessageTemplate;
 import jade.util.ExtendedProperties;
@@ -19,7 +21,7 @@ import static java.lang.System.out;
  *
  * @author emmanueladam
  */
-public class AgentVendeur extends Agent {
+public class AgentVendeur extends AgentWindowed {
 
     double prixVendeur;
     double prixMin;
@@ -32,16 +34,17 @@ public class AgentVendeur extends Agent {
      */
     @Override
     protected void setup() {
+        window = new SimpleWindow4Agent();
         prixVendeur = 100;
-        prixMin = 25;
-        delta = 0.01;
+        prixMin = 60;
+        delta = 0.1;
         nbEchanges = 10;
 
 
         println(getLocalName() + " -> Hello, my address is " + getAID());
         // if the agent names "ping"
         // add a behaviour that will send the first "ball" msg in 10 sec. to "pong" agent
-        long temps = 10000;
+        long temps = 5000;
         out.println(getLocalName() + " -> I start in" + temps + " ms");
 
         addBehaviour(new WakerBehaviour(this, temps) {

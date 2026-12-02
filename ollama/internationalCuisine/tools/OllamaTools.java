@@ -22,7 +22,7 @@ import java.util.stream.Stream;
  * Outils pour dialoguer avec des modèles LLM via l'API d'Ollama :
  * liste des modèles, génération simple, chat avec historique (en streaming)
  */
-public class OllamaTools {
+public class OllamaTools implements LLMTools {
     private static final Logger logger = Logger.getLogger(OllamaTools.class.getName());
     /**http client to ask ollama*/
     private final HttpClient httpClient;

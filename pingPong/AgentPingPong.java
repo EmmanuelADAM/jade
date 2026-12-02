@@ -31,7 +31,7 @@ public class AgentPingPong extends Agent {
         // if the agent names "ping"
         // add a behaviour that will send the first "ball" msg in 10 sec. to "pong" agent
         if (getLocalName().equals("ping")) {
-            long temps = 10000;
+            long temps = 20000;
             out.println(getLocalName() + " -> I start in" + temps + " ms");
             addBehaviour(new WakerBehaviour(this, temps) {
                 protected void onWake() {

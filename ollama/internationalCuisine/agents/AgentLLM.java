@@ -5,6 +5,8 @@ import jade.gui.GuiAgent;
 import jade.gui.GuiEvent;
 import ollama.internationalCuisine.tools.Meteo;
 import ollama.internationalCuisine.gui.GuiOllamaAgent;
+import ollama.internationalCuisine.tools.CloudLLMTools;
+import ollama.internationalCuisine.tools.LLMTools;
 import ollama.internationalCuisine.tools.OllamaTools;
 import ollama.internationalCuisine.tools.WeatherData;
 
@@ -17,8 +19,8 @@ import java.time.MonthDay;
  *
  */
 public class AgentLLM extends GuiAgent {
-    /**outils pour interroger les modèles LLM via ollama*/
-    private OllamaTools ollama;
+    /**outils pour interroger les modèles LLM (via ollama, ou une API en ligne : Mistral, Gemini)*/
+    private LLMTools ollama;
     /**name of the model to interact with*/
     String modelName;
     /**graphical user interface dedicated to this agent*/
@@ -45,8 +47,15 @@ public class AgentLLM extends GuiAgent {
         window = new GuiOllamaAgent(this);
         window.println("Hello! I'm an agent able to use LLM models. My name is " + getLocalName() + ". ");
 
-        try {//tentative de connection à OLLAMA
-            ollama = new OllamaTools();
+        try {
+            // choix du fournisseur selon la clé d'API présente dans l'environnement, Ollama local sinon
+            if (System.getenv("GEMINI_API_KEY") != null) {
+                ollama = CloudLLMTools.gemini();
+                window.println("connexion à l'API Gemini");
+            } else {
+                ollama = new OllamaTools();
+                window.println("connexion à Ollama (local)");
+            }
 
             // Lister les modèles disponibles
             window.println("=== Available LLM models  ===");
@@ -112,7 +121,8 @@ public class AgentLLM extends GuiAgent {
                     window.println("->" + query, true);
                     window.println("?".repeat(20), true);
                     // animation jusqu'au 1er morceau de réponse (chargement du modèle, lecture du prompt)
-                    window.startWaiting("chargement de " + modelName + "...");
+                    // avec Ollama, le modèle est chargé en mémoire locale ; avec une API en ligne, on attend juste le serveur
+                    window.startWaiting((ollama instanceof OllamaTools ? "chargement de " : "attente de ") + modelName + "...");
                     boolean[] started = {false};
                     // la réponse s'affiche au fur et à mesure qu'elle est générée
                     try {

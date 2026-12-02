@@ -5,6 +5,8 @@ import jade.core.Runtime;
 import jade.core.behaviours.Behaviour;
 import jade.core.behaviours.ReceiverBehaviour;
 import jade.core.behaviours.WakerBehaviour;
+import jade.gui.AgentWindowed;
+import jade.gui.SimpleWindow4Agent;
 import jade.lang.acl.ACLMessage;
 import jade.lang.acl.MessageTemplate;
 import jade.util.ExtendedProperties;
@@ -19,7 +21,7 @@ import static java.lang.System.out;
  *
  * @author emmanueladam
  */
-public class AgentAcheteur extends Agent {
+public class AgentAcheteur extends AgentWindowed {
 
     double prixAcheteur;
     double prixMax;
@@ -31,10 +33,12 @@ public class AgentAcheteur extends Agent {
      */
     @Override
     protected void setup() {
-         prixAcheteur = 50;
-         prixMax = 200;
-         delta = 0.01;
-         nbEchanges = 20;
+        window = new SimpleWindow4Agent();
+
+        prixAcheteur = 60;
+        prixMax = 100;
+        delta = 0.1;
+        nbEchanges = 10;
 
         println(getLocalName() + " -> Hello, my address is " + getAID());
 
