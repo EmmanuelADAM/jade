@@ -74,7 +74,7 @@ Le **catalogue des outils** est donné au LLM dans le prompt système : chaque o
 
 ## Lancement
 
-1. Ollama lancé (`ollama serve`) avec un modèle de chat (un modèle de 3-4 milliards de paramètres suffit, ex. `llama3.2:3b`, `qwen3:4b`...)
+1. Ollama lancé (`ollama serve`) avec un modèle de chat (un modèle de 3-4 milliards de paramètres, "pensant", entrainé à utiliser des outils, suffit, ex. `qwen3.5:4b`, ...)
 2. Lancer le `main` de [AgentOutille](agents/AgentOutille.java) et poser par exemple les questions :
    - *Quand sont les prochaines vacances ? Dans combien de jours ?* → `date` puis `vacances_scolaires`
    - *Quel temps fait-il ?* → `meteo` sur la ville du contexte
@@ -104,8 +104,8 @@ et répond avec le même JSON `appel_outil` / `reponse_finale`.
 
 1. Créer une clé gratuite sur https://aistudio.google.com/apikey et la mettre dans la variable d'environnement `GEMINI_API_KEY`
 2. Lancer [TestBoucleGemini](launch/TestBoucleGemini.java) (console) ou [AgentOutilleGemini](agents/AgentOutilleGemini.java) (JADE)
-3. Modèle réglable par `-Dgemini.modele=...` (par défaut `gemini-flash-latest` ; `gemini-flash-lite-latest` si le modèle est saturé)
+3. Le modèle est réglable par `-Dgemini.modele=...` (par défaut `gemini-flash-lite-latest` ; utiliser d'autres si vous le souhaitez); il est également sélectionnable dans la fenêtre de l'agent
 
-⚠️ La question, le contexte (ville) et les résultats des outils partent alors chez Google.
+❗ Avec un modèle distant et gratuit de Gemini, la question, le contexte (ville) et les résultats des outils partent alors chez l'entreprise propriétaire du LLM.
 
 ---
