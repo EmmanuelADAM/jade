@@ -27,7 +27,7 @@ public class ClientLLM {
 
     public ClientLLM() {
         this(System.getProperty("ollama.url", "http://localhost:11434"),
-                System.getProperty("ollama.modele", "gemma4:31b-cloud"));//llama3.2:3b"));
+                System.getProperty("ollama.modele", "qwen3.5:4b"));//llama3.2:3b"));
         //TODO: REMPLACER PAR UN MODELE PRESENT SUR VOTRE DISQUE OU ACCESSIBLE VIA VOTRE OLLAMA
     }
 

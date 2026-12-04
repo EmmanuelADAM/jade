@@ -92,7 +92,7 @@ public class BoucleAgentique {
             trace.accept("[étape " + i + "] LLM -> agent : " + texteDecision);
             messages.add(Protocole.message("assistant", texteDecision));
 
-            // 2a. réponse finale : c'est fini
+            // 2a. cas de réponse finale
             String type = decision.optString("type");
             if (Protocole.REPONSE_FINALE.equals(type)) {
                 reponse = decision.optString("reponse", "");
@@ -100,7 +100,7 @@ public class BoucleAgentique {
                 reponseOk = true;
             }
             else {
-                // 2b. c'est un appel  d'outil : l'agent exécute (ou refuse) et renvoie le résultat au LLM
+                // 2b. cas d'un appel  d'outil : l'agent exécute (ou refuse) et renvoie le résultat au LLM
                 String nomOutil = decision.optString("outil");
                 JSONObject arguments = decision.optJSONObject("arguments", new JSONObject());
                 String signature = nomOutil + " " + arguments; // ex. meteo {"ville":"Lille"}

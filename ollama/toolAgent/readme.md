@@ -87,3 +87,25 @@ seul le LLM déclenche la météo, et le résultat est gardé 15 min en cache. L
   - **N.B.** _ce projet fait appel à la classe Meteo développée dans un projet voisin_
 
 ---
+
+## Et avec un modèle distant (Gemini) ?
+
+Rien ne change dans la boucle ni dans les outils : seul le **client LLM** change.
+[ClientGemini](llm/ClientGemini.java) est une sous-classe de `ClientLLM` qui redéfinit `discuter(...)` pour parler l'API Gemini.
+Les outils restent **exécutés localement** par l'agent : Gemini reçoit le catalogue (dans le prompt système) et les résultats,
+et répond avec le même JSON `appel_outil` / `reponse_finale`.
+
+| Ollama (`/api/chat`) | Gemini (`:generateContent`) |
+|---|---|
+| message `system` | `systemInstruction` |
+| rôle `assistant` | rôle `model` |
+| `content` | `parts: [{"text": ...}]` |
+| `format` (schéma JSON) | `generationConfig.responseJsonSchema` |
+
+1. Créer une clé gratuite sur https://aistudio.google.com/apikey et la mettre dans la variable d'environnement `GEMINI_API_KEY`
+2. Lancer [TestBoucleGemini](launch/TestBoucleGemini.java) (console) ou [AgentOutilleGemini](agents/AgentOutilleGemini.java) (JADE)
+3. Modèle réglable par `-Dgemini.modele=...` (par défaut `gemini-flash-latest` ; `gemini-flash-lite-latest` si le modèle est saturé)
+
+⚠️ La question, le contexte (ville) et les résultats des outils partent alors chez Google.
+
+---

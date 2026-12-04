@@ -17,7 +17,7 @@ import org.json.JSONObject;
  * {"type":"resultat_outil", "outil":"meteo", "ok":true,  "resultat":{...}}
  * {"type":"resultat_outil", "outil":"meteo", "ok":false, "erreur":"..."}
  * </pre>
- * Le format de la réponse du LLM est IMPOSÉ à Ollama par un schéma JSON (sortie structurée, champ "format") :
+ * Le format de la réponse du LLM est IMPOSÉ par un schéma JSON (sortie structurée, champ "format") :
  * même un petit modèle produit alors un JSON valide.
  * <p>
  * C'est exactement l'idée des "function calling" / "tool use" des API des grands LLM et du protocole MCP,
