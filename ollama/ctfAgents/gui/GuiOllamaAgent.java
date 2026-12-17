@@ -4,6 +4,8 @@ import jade.gui.GuiAgent;
 import jade.gui.GuiEvent;
 
 import javax.swing.*;
+import javax.swing.text.Element;
+import javax.swing.text.html.HTMLDocument;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -90,6 +92,15 @@ public class GuiOllamaAgent extends JFrame implements ActionListener {
      * markdown text being received (answer of the LLM)
      */
     private final StringBuilder markdown = new StringBuilder();
+    /**
+     * html added since the last refresh : it is only APPENDED to the displayed document
+     * (redisplaying the whole document at each line becomes very slow when the text grows)
+     */
+    private final StringBuilder htmlPending = new StringBuilder();
+    /**
+     * true if the whole document must be redisplayed (font size changed, markdown being received)
+     */
+    private boolean fullRefresh = true;
     /**
      * true if a refresh of the main area is already planned
      */
@@ -245,6 +256,7 @@ public class GuiOllamaAgent extends JFrame implements ActionListener {
         if (newSize == fontSize) return;
         fontSize = newSize;
         lowTextArea.setFont(lowTextArea.getFont().deriveFont((float) fontSize + 2));
+        fullRefresh = true;
         planRefresh();
     }
 
@@ -273,9 +285,9 @@ public class GuiOllamaAgent extends JFrame implements ActionListener {
      */
     public synchronized void println(final String chaine) {
         closeMarkdown();
-        htmlDone.append("<div class=\"log\">")
-                .append(MarkdownToHtml.escape(chaine).replace("\n", "<br>"))
-                .append("</div>\n");
+        String html = "<div class=\"log\">" + MarkdownToHtml.escape(chaine).replace("\n", "<br>") + "</div>\n";
+        htmlDone.append(html);
+        htmlPending.append(html);
         planRefresh();
     }
 
@@ -286,6 +298,7 @@ public class GuiOllamaAgent extends JFrame implements ActionListener {
         if (!markdown.isEmpty()) {
             htmlDone.append(MarkdownToHtml.convert(markdown.toString()));
             markdown.setLength(0);
+            fullRefresh = true; // the markdown displayed until now is replaced by its final version
         }
     }
 
@@ -298,14 +311,45 @@ public class GuiOllamaAgent extends JFrame implements ActionListener {
         refreshPlanned = true;
         SwingUtilities.invokeLater(() -> {
             String html;
+            boolean full;
             synchronized (this) {
                 refreshPlanned = false;
-                html = "<html><head>" + STYLE.formatted(fontSize, Math.max(MIN_FONT, fontSize - 1)) + "</head><body>" + htmlDone
-                        + MarkdownToHtml.convert(markdown.toString()) + "</body></html>";
+                full = fullRefresh || !markdown.isEmpty();
+                fullRefresh = false;
+                html = full ? "<html><head>" + STYLE.formatted(fontSize, Math.max(MIN_FONT, fontSize - 1)) + "</head><body>"
+                        + htmlDone + MarkdownToHtml.convert(markdown.toString()) + "</body></html>"
+                        : htmlPending.toString();
+                htmlPending.setLength(0);
             }
-            mainPane.setText(html);
+            if (!full && !html.isEmpty()) full = !append(html);
+            if (full) mainPane.setText(html.startsWith("<html>") ? html : fullHtml());
             mainPane.setCaretPosition(mainPane.getDocument().getLength());
         });
+    }
+
+    /**
+     * append some html at the end of the body of the displayed document (in the swing thread)
+     * @return false if it was not possible (the whole document must then be redisplayed)
+     */
+    private boolean append(String html) {
+        try {
+            HTMLDocument doc = (HTMLDocument) mainPane.getDocument();
+            Element root = doc.getDefaultRootElement();
+            for (int i = 0; i < root.getElementCount(); i++)
+                if ("body".equals(root.getElement(i).getName())) {
+                    doc.insertBeforeEnd(root.getElement(i), html);
+                    return true;
+                }
+        } catch (Exception e) {
+            // document inattendu : on réaffichera tout
+        }
+        return false;
+    }
+
+    /** the whole html document */
+    private synchronized String fullHtml() {
+        return "<html><head>" + STYLE.formatted(fontSize, Math.max(MIN_FONT, fontSize - 1)) + "</head><body>"
+                + htmlDone + MarkdownToHtml.convert(markdown.toString()) + "</body></html>";
     }
 
     /**
@@ -336,6 +380,7 @@ public class GuiOllamaAgent extends JFrame implements ActionListener {
      */
     public synchronized void print(final String chaine) {
         markdown.append(chaine);
+        htmlPending.setLength(0); // a full refresh will be done
         planRefresh();
     }
 

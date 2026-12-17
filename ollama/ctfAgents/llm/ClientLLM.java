@@ -14,6 +14,9 @@ import java.util.List;
 /**
  * Client minimal pour l'API /api/chat d'Ollama, avec sortie structurée (réponse imposée par un schéma JSON).
  * Adresse et modèle réglables par -Dollama.url=... et -Dollama.modele=...
+ * <p>
+ * Si le nom du modèle commence par "gemini", la question part vers l'API Gemini de Google
+ * (voir {@link ClientGemini}, clé dans la variable d'environnement GEMINI_API_KEY ou -Dgemini.cle=...).
  */
 public class ClientLLM {
     private static final HttpClient HTTP = HttpClient.newBuilder()
@@ -24,6 +27,10 @@ public class ClientLLM {
     private final String url;
     /** nom du modèle LLM utilisé */
     private String modele;
+    /** modèles Gemini proposés en plus de ceux d'Ollama (si une clé Gemini est définie) */
+    public static final String[] MODELES_GEMINI = {"gemini-flash-lite-latest", "gemini-flash-latest", "gemini-pro-latest"};
+    /** client Gemini, créé au premier appel d'un modèle "gemini..." */
+    private ClientGemini gemini;
 
     public ClientLLM() {
         this(System.getProperty("ollama.url", "http://localhost:11434"),
@@ -52,6 +59,11 @@ public class ClientLLM {
      * @return un objet JSON
      */
     public JSONObject discuter(List<JSONObject> messages, String schema) throws IOException, InterruptedException {
+        if (estGemini(modele)) { // modèle distant de Google : on passe par le client Gemini
+            if (gemini == null) gemini = new ClientGemini(modele, cleGemini());
+            gemini.setModele(modele);
+            return gemini.discuter(messages, schema);
+        }
         JSONObject corps = new JSONObject()
                 .put("model", modele)
                 .put("stream", false)
@@ -75,6 +87,22 @@ public class ClientLLM {
 
         String contenu = new JSONObject(reponse.body()).getJSONObject("message").getString("content");
         return new JSONObject(extraireJson(contenu));
+    }
+
+    /** vrai si le modèle est un modèle Gemini (distant) */
+    public static boolean estGemini(String modele) {
+        return modele != null && modele.startsWith("gemini");
+    }
+
+    /** clé Gemini : -Dgemini.cle=... ou variable d'environnement GEMINI_API_KEY (null si absente) */
+    public static String cleGemini() {
+        return System.getProperty("gemini.cle", System.getenv("GEMINI_API_KEY"));
+    }
+
+    /** les modèles Gemini utilisables : aucun si la clé n'est pas définie */
+    public static String[] modelesGemini() {
+        String cle = cleGemini();
+        return cle == null || cle.isBlank() ? new String[0] : MODELES_GEMINI.clone();
     }
 
     /**

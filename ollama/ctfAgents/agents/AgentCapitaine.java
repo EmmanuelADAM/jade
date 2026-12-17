@@ -1,24 +1,22 @@
 package ollama.ctfAgents.agents;
 
 import jade.core.AID;
-import jade.core.behaviours.CyclicBehaviour;
-import jade.core.behaviours.OneShotBehaviour;
 import jade.core.behaviours.WakerBehaviour;
 import jade.gui.GuiAgent;
 import jade.gui.GuiEvent;
 import jade.lang.acl.ACLMessage;
-import jade.lang.acl.MessageTemplate;
 import ollama.ctfAgents.actions.*;
+import ollama.ctfAgents.commun.BoiteAOutils;
 import ollama.ctfAgents.commun.Ctf;
-import ollama.internationalCuisine.gui.GuiOllamaAgent;
-import ollama.internationalCuisine.tools.OllamaTools;
-import ollama.toolAgent.llm.BoucleAgentique;
-import ollama.toolAgent.llm.ClientLLM;
-import ollama.toolAgent.outils.BoiteAOutils;
-import ollama.toolAgent.outils.Outil;
+import ollama.ctfAgents.commun.Outil;
+import ollama.ctfAgents.gui.GuiOllamaAgent;
+import ollama.ctfAgents.llm.BoucleAgentique;
+import ollama.ctfAgents.llm.ClientLLM;
+import ollama.ctfAgents.llm.OllamaTools;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -106,16 +104,19 @@ public class AgentCapitaine extends GuiAgent {
         // 2. le LLM
         ClientLLM llm = new ClientLLM();
         String modeleImpose = getArguments() != null && getArguments().length > 0 ? String.valueOf(getArguments()[0]) : null;
+        // modèles proposés : ceux d'Ollama, puis ceux de Gemini (si la clé GEMINI_API_KEY est définie)
+        List<String> modeles = new ArrayList<>();
         try {
-            String[] modeles = new OllamaTools().listModels();
-            String modele = modeleImpose != null ? modeleImpose : OllamaTools.chooseModel(modeles);
-            llm.setModele(modele);
-            window.setModels(OllamaTools.chatModels(modeles), modele);
+            modeles.addAll(List.of(OllamaTools.chatModels(new OllamaTools().listModels())));
         } catch (Exception e) {
-            if (modeleImpose != null) llm.setModele(modeleImpose);
-            window.println("Ollama injoignable (" + e.getMessage() + "), modèle : " + llm.getModele());
+            window.println("Ollama injoignable (" + e.getMessage() + ")");
         }
-        window.println("modèle utilisé : " + llm.getModele());
+        modeles.addAll(List.of(ClientLLM.modelesGemini()));
+        if (ClientLLM.modelesGemini().length == 0) window.println("pas de clé GEMINI_API_KEY : modèles Gemini non proposés");
+        String modele = modeleImpose != null ? modeleImpose : modeles.isEmpty() ? llm.getModele() : modeles.get(0);
+        llm.setModele(modele);
+        if (!modeles.isEmpty()) window.setModels(modeles.toArray(new String[0]), modele);
+        window.println("modèle utilisé : " + llm.getModele() + (ClientLLM.estGemini(modele) ? " (distant, Google)" : ""));
         window.setCity("(inutilisé)");
 
         // 3. la boucle agentique de toolAgent, avec plus d'étapes (un défi demande plusieurs agents)

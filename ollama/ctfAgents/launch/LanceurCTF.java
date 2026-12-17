@@ -50,6 +50,8 @@ import ollama.ctfAgents.agents.*;
  *     <li>{@code -Dctf.dossier=...} : dossier des données du CTF ;</li>
  *     <li>{@code -Dollama.modele=...} : modèle par défaut du client LLM. Il ne sert que si aucun modèle n'est
  *         imposé et qu'Ollama est injoignable ; sinon, le capitaine choisit parmi les modèles installés.</li>
+ *     <li>{@code -Dgemini.cle=...} (ou variable d'environnement {@code GEMINI_API_KEY}) : ajoute les modèles Gemini à la liste ;
+ *         un modèle dont le nom commence par "gemini" est interrogé chez Google (ex. {@code duel gemini-flash-latest qwen3:4b}).</li>
  * </ul>
  * Le répertoire de travail doit être la racine du projet, car les données sont cherchées dans {@code ollama/ctfAgents}.
  * Sinon, il faut indiquer {@code -Dctf.dossier=chemin/vers/ollama/ctfAgents}.

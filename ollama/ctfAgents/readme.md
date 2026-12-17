@@ -331,7 +331,11 @@ Ajoutez un défi d6 dont l'énoncé contient :
 ## Lancement
 
 1. `ollama serve` avec un modèle de chat (3–4 milliards de paramètres suffisent pour d1–d3).  
-*Ou passez par Gemini comme en TD.*
+*Ou passez par Gemini comme en TD (toolAgent) : définissez la variable d'environnement `GEMINI_API_KEY` (clé gratuite sur https://aistudio.google.com/apikey,
+   puis redémarrez IntelliJ pour qu'il la voie) ; les modèles `gemini-...` apparaissent alors dans la liste de la fenêtre du Capitaine, après ceux d'Ollama.
+   Tout modèle dont le nom commence par `gemini` est envoyé à Google (`ClientLLM` délègue à `ClientGemini`), y compris en mode duel :
+   `LanceurCTF duel gemini-flash-latest qwen3:4b`. ❗ Les énoncés et les résultats des agents partent alors chez Google ;
+   avec l'offre gratuite, le quota de requêtes par minute peut ralentir le Capitaine (le client patiente et réessaie).*
 2. Lancer `LanceurCTF` : arbitre, 2 décodeurs, analyste, 3 archivistes (créés par `createNewAgent`, les arguments contiennent des virgules),
    puis le Capitaine avec sa fenêtre.
 3. Premier appel lent (chargement du modèle) : pensez à `"keep_alive"`.
